@@ -1,0 +1,22 @@
+{
+  "name": "mondaydotcomorg-api-packaging-bug-repro",
+  "version": "1.0.0",
+  "description": "Minimal repro: @mondaydotcomorg/api@14.0.0 declares `ClientError` as a named export in its .d.ts and ESM bundle, but the CJS bundle (which Node's native ESM resolves) does not include it.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "repro:esm-native": "node repro-esm-native.mjs",
+    "repro:cjs": "node repro-cjs.cjs",
+    "repro:typecheck": "tsc --noEmit -p tsconfig.json",
+    "show:package-fields": "node -e \"const p=require('./node_modules/@mondaydotcomorg/api/package.json'); console.log(JSON.stringify({main:p.main, module:p.module, types:p.types, type:p.type, exports:p.exports}, null, 2))\"",
+    "show:cjs-named-exports": "grep -oE 'exports\\.[A-Z][a-zA-Z]+' node_modules/@mondaydotcomorg/api/dist/cjs/index.js | sort -u | grep -iE 'client|error'",
+    "show:esm-clienterror-export": "grep -E 'export\\{ClientError\\}|ClientError' node_modules/@mondaydotcomorg/api/dist/esm/index.js | head -2",
+    "show:dts-clienterror-export": "grep -n 'ClientError' node_modules/@mondaydotcomorg/api/dist/esm/index.d.ts | head -3"
+  },
+  "dependencies": {
+    "@mondaydotcomorg/api": "14.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}
